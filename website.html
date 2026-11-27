@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>West Fargo Bank — Demo Banking</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="bg-orbs" aria-hidden="true"><span class="orb orb1"></span><span class="orb orb2"></span><span class="orb orb3"></span></div>
+<div class="demo-banner">This is an offline demo bank. No real money, real accounts, or real emails are involved — everything lives in this browser only.</div>
+
+<main id="main">
+
+  <!-- ===================== LANDING ===================== -->
+  <section id="view-landing" class="view active">
+    <header class="topnav">
+      <div class="brand">West Fargo <span>Bank</span></div>
+      <nav class="topnav-links">
+        <button class="btn btn-ghost btn-sm" data-nav="login">Log in</button>
+        <button class="btn btn-primary btn-sm" data-nav="signup">Open an account</button>
+      </nav>
+    </header>
+
+    <div class="hero">
+      <div class="hero-copy">
+        <h1>Banking that feels real, without the risk.</h1>
+        <p>A fully interactive demo bank — create an account, verify your identity, and send money between accounts. Every dollar here is simulated and controlled entirely inside this browser.</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" data-nav="signup">Open a free demo account</button>
+          <button class="btn btn-ghost" data-nav="login">I already have one</button>
+        </div>
+        <div class="hero-stats">
+          <div><b id="statUsers">0</b><span>Demo accounts created</span></div>
+          <div><b id="statTx">0</b><span>Simulated transactions</span></div>
+          <div><b>100%</b><span>Fake money</span></div>
+        </div>
+      </div>
+      <div class="hero-card-wrap">
+        <div class="bank-card" id="heroCard">
+          <div class="brandmark">WF</div>
+          <div class="chip"></div>
+          <div class="num">•••• •••• •••• 4821</div>
+          <div class="row">
+            <div>Card holder<b>DEMO USER</b></div>
+            <div>Expires<b>12/29</b></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section class="section">
+      <h2>What you can do here</h2>
+      <p class="lead">A sandbox that walks through the same steps a real digital bank would — scaled down to run entirely client-side.</p>
+      <div class="feature-grid">
+        <div class="feature"><h3>Identity verification</h3><p>New accounts go through a simulated email code and a KYC form before they can move money, just like a real onboarding flow.</p></div>
+        <div class="feature"><h3>Send &amp; receive</h3><p>Move simulated funds between your own checking and savings accounts, or to another demo account on this device.</p></div>
+        <div class="feature"><h3>Owner-controlled balances</h3><p>All demo funds originate from the Owner Console — nothing is created except by the person running the site.</p></div>
+        <div class="feature"><h3>AI support assistant</h3><p>A built-in assistant answers common questions about balances, transfers, and verification right from the dashboard.</p></div>
+        <div class="feature"><h3>Live transaction ledger</h3><p>Every transfer is logged with a running balance, so the account history always tells the full story.</p></div>
+        <div class="feature"><h3>Runs entirely offline</h3><p>No server, no real banking network — everything is stored locally in your browser via localStorage.</p></div>
+      </div>
+    </section>
+
+    <footer>
+      <span>© 2026 West Fargo Bank — demo project, not a real financial institution.</span>
+      <a data-nav="owner">Owner access</a>
+    </footer>
+  </section>
+
+  <!-- ===================== AUTH ===================== -->
+  <section id="view-auth" class="view">
+    <div class="center-wrap">
+      <div class="card-panel">
+        <div class="back-link" data-nav="landing">← Back home</div>
+        <div class="tabs">
+          <button id="tabLogin" class="active" onclick="switchAuthTab('login')">Log in</button>
+          <button id="tabSignup" onclick="switchAuthTab('signup')">Sign up</button>
+        </div>
+
+        <form id="loginForm" onsubmit="return handleLogin(event)">
+          <h2>Welcome back</h2>
+          <p class="sub">Log in to your demo account.</p>
+          <div class="field"><label>Email</label><input type="email" id="loginEmail" required></div>
+          <div class="field"><label>Password</label><input type="password" id="loginPassword" required></div>
+          <div class="error-msg" id="loginError"></div>
+          <button class="btn btn-primary btn-block" type="submit">Log in</button>
+        </form>
+
+        <form id="signupForm" style="display:none" onsubmit="return handleSignup(event)">
+          <h2>Create your account</h2>
+          <p class="sub">Takes about a minute — email verification and ID check included.</p>
+          <div class="field"><label>Full name</label><input type="text" id="suName" required></div>
+          <div class="field"><label>Email address</label><input type="email" id="suEmail" required></div>
+          <div class="field"><label>Phone number</label><input type="tel" id="suPhone" required></div>
+          <div class="field-row">
+            <div class="field"><label>Password</label><input type="password" id="suPassword" required minlength="4"></div>
+            <div class="field"><label>Confirm</label><input type="password" id="suConfirm" required minlength="4"></div>
+          </div>
+          <div class="pw-meter"><div class="pw-meter-fill" id="pwMeterFill"></div></div>
+          <span class="pw-meter-label" id="pwMeterLabel"></span>
+          <div class="error-msg" id="signupError"></div>
+          <button class="btn btn-primary btn-block" type="submit">Continue</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== VERIFY EMAIL ===================== -->
+  <section id="view-verify" class="view">
+    <div class="center-wrap">
+      <div class="card-panel">
+        <div class="back-link" data-nav="auth">← Back</div>
+        <h2>Verify your email</h2>
+        <p class="sub">We've sent a 6-digit code to <b id="verifyEmailLabel"></b>.</p>
+        <div class="hint-box">Demo mode: no real email is sent. Your code is <b id="demoCodeDisplay"></b></div>
+        <form onsubmit="return handleVerify(event)">
+          <div class="code-inputs">
+            <input maxlength="1" inputmode="numeric" class="code-digit">
+            <input maxlength="1" inputmode="numeric" class="code-digit">
+            <input maxlength="1" inputmode="numeric" class="code-digit">
+            <input maxlength="1" inputmode="numeric" class="code-digit">
+            <input maxlength="1" inputmode="numeric" class="code-digit">
+            <input maxlength="1" inputmode="numeric" class="code-digit">
+          </div>
+          <div class="error-msg" id="verifyError"></div>
+          <button class="btn btn-primary btn-block" type="submit">Verify email</button>
+          <div class="resend-row">
+            <span id="resendNote">Resend code in 30s</span>
+            <button type="button" id="resendBtn" onclick="resendCode()" disabled>Resend code</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== KYC ===================== -->
+  <section id="view-kyc" class="view">
+    <div class="center-wrap">
+      <div class="card-panel kyc-wrap" style="max-width:520px;">
+        <div class="processing-overlay" id="kycOverlay">
+          <div class="spinner3d"></div>
+          <p>Verifying your identity…</p>
+        </div>
+        <h2>Identity verification</h2>
+        <p class="sub">Required before your account can send or receive demo funds (KYC).</p>
+        <form onsubmit="return handleKyc(event)">
+          <div class="field"><label>Legal full name</label><input type="text" id="kycName" required></div>
+          <div class="field-row">
+            <div class="field"><label>Date of birth</label><input type="date" id="kycDob" required></div>
+            <div class="field"><label>ID type</label>
+              <select id="kycIdType">
+                <option>Passport</option>
+                <option>Driver's License</option>
+                <option>National ID</option>
+              </select>
+            </div>
+          </div>
+          <div class="field"><label>ID number (demo only — don't use a real one)</label><input type="text" id="kycIdNum" required></div>
+          <div class="field"><label>Residential address</label><input type="text" id="kycAddress" required></div>
+          <div class="checkbox-row">
+            <input type="checkbox" id="kycConfirm" required>
+            <label for="kycConfirm">I understand this is a simulated check for a demo site, and I should never enter real government ID numbers here.</label>
+          </div>
+          <button class="btn btn-primary btn-block" type="submit">Submit for verification</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== DASHBOARD ===================== -->
+  <section id="view-dashboard" class="view">
+    <div class="dash-shell">
+      <aside class="sidebar">
+        <div class="brand">West Fargo <span>Bank</span></div>
+        <div class="user-chip">
+          <div class="avatar" id="userAvatar">U</div>
+          <div><div class="nm" id="userName">—</div><div class="em" id="userEmail">—</div></div>
+        </div>
+        <button class="nav-btn active" data-panel="overview">🏦 Overview</button>
+        <button class="nav-btn" data-panel="send">⇄ Send money</button>
+        <button class="nav-btn" data-panel="transactions">📒 Transactions</button>
+        <button class="nav-btn" data-panel="profile">🪪 Profile &amp; KYC</button>
+        <button class="nav-btn" data-panel="support">💬 Support</button>
+        <div class="spacer"></div>
+        <button class="nav-btn" data-nav="owner">🛠 Owner Console</button>
+        <button class="nav-btn" onclick="logout()">⎋ Log out</button>
+      </aside>
+
+      <div class="dash-main">
+        <div id="panel-overview" class="panel active">
+          <div class="dash-topbar">
+            <div class="greet">
+              <h2 id="greetText">Welcome back.</h2>
+              <p id="lastLoginText">—</p>
+            </div>
+            <div class="topbar-actions">
+              <div class="notif-wrap">
+                <button class="notif-btn" id="notifBtn" onclick="toggleNotifications()">🔔<span class="notif-dot" id="notifDot"></span></button>
+                <div class="notif-dropdown" id="notifDropdown"></div>
+              </div>
+            </div>
+          </div>
+          <div class="balance-row">
+            <div class="balance-card tilt-card"><div class="label">Checking</div><div class="amount" id="balChecking">$0.00</div><div class="trend">Available now</div></div>
+            <div class="balance-card tilt-card"><div class="label">Savings</div><div class="amount" id="balSavings">$0.00</div><div class="trend">Available now</div></div>
+            <div class="balance-card total tilt-card"><div class="label">Total balance</div><div class="amount" id="balTotal">$0.00</div><div class="trend">Across all accounts</div></div>
+          </div>
+          <div class="quick-actions">
+            <button class="btn btn-primary" data-panel-nav="send">Send money</button>
+            <button class="btn btn-ghost" data-panel-nav="transactions">View activity</button>
+            <button class="btn btn-ghost" data-panel-nav="support">Ask the assistant</button>
+          </div>
+          <div class="trend-wrap">
+            <div class="thead"><h3>Balance trend</h3><span class="tnote">Total across accounts</span></div>
+            <canvas id="sparkline"></canvas>
+          </div>
+          <h3 style="margin-bottom:12px;">Recent activity</h3>
+          <div class="tx-list" id="txListRecent"></div>
+        </div>
+
+        <div id="panel-send" class="panel">
+          <h2>Send money</h2>
+          <div class="send-form">
+            <label style="font-size:.82rem;color:var(--text-mid);">From account</label>
+            <div class="segmented" id="fromAccountSeg">
+              <button type="button" data-val="checking" class="active">Checking</button>
+              <button type="button" data-val="savings">Savings</button>
+            </div>
+            <label style="font-size:.82rem;color:var(--text-mid);">Send to</label>
+            <div class="segmented" id="sendTypeSeg">
+              <button type="button" data-val="internal" class="active">My other account</button>
+              <button type="button" data-val="external">Another West Fargo user</button>
+            </div>
+            <div class="field" id="externalEmailField" style="display:none;">
+              <label>Recipient email</label><input type="email" id="sendToEmail">
+            </div>
+            <div class="field"><label>Amount (USD, demo)</label><input type="number" min="1" step="0.01" id="sendAmount"></div>
+            <div class="field"><label>Note (optional)</label><input type="text" id="sendNote" placeholder="e.g. rent, lunch split"></div>
+            <div class="error-msg" id="sendError"></div>
+            <button class="btn btn-primary btn-block" onclick="handleSend()">Send</button>
+          </div>
+        </div>
+
+        <div id="panel-transactions" class="panel">
+          <div class="panel-actions-row">
+            <h2 style="margin:0;">Transactions</h2>
+            <button class="btn btn-ghost btn-sm" onclick="exportStatementCSV()">⬇ Export CSV</button>
+          </div>
+          <div class="filter-row">
+            <button class="chip-btn active" data-filter="all">All</button>
+            <button class="chip-btn" data-filter="checking">Checking</button>
+            <button class="chip-btn" data-filter="savings">Savings</button>
+          </div>
+          <div class="tx-list" id="txListFull"></div>
+        </div>
+
+        <div id="panel-profile" class="panel">
+          <h2>Profile &amp; verification</h2>
+          <div style="margin-bottom:10px;"><span class="kyc-badge verified">✓ Identity verified</span></div>
+          <div class="profile-grid">
+            <div class="profile-item">
+              <div class="label">Account number</div>
+              <div class="val acct-number-row"><span id="pfAccountNum">—</span><button type="button" class="reveal-toggle" id="acctRevealBtn" onclick="toggleAccountReveal()">Show</button></div>
+            </div>
+            <div class="profile-item"><div class="label">Legal name</div><div class="val" id="pfName">—</div></div>
+            <div class="profile-item"><div class="label">Email</div><div class="val" id="pfEmail">—</div></div>
+            <div class="profile-item"><div class="label">Phone</div><div class="val" id="pfPhone">—</div></div>
+            <div class="profile-item"><div class="label">Date of birth</div><div class="val" id="pfDob">—</div></div>
+            <div class="profile-item"><div class="label">ID type</div><div class="val" id="pfIdType">—</div></div>
+            <div class="profile-item"><div class="label">Address</div><div class="val" id="pfAddress">—</div></div>
+          </div>
+          <h3 style="margin:30px 0 14px;">Your demo card</h3>
+          <div class="bank-card tilt-card" id="profileCard" style="width:340px;">
+            <div class="brandmark">WF</div>
+            <div class="chip"></div>
+            <div class="num" id="profileCardNum">•••• •••• •••• 0000</div>
+            <div class="row"><div>Card holder<b id="profileCardName">—</b></div><div>Expires<b>12/29</b></div></div>
+          </div>
+        </div>
+
+        <div id="panel-support" class="panel">
+          <h2>Support</h2>
+          <p style="color:var(--text-mid);max-width:480px;">Ask the assistant below about balances, transfers, or verification. It's a scripted demo assistant, not a live human agent.</p>
+          <div class="card-panel" style="max-width:460px;padding:0;overflow:hidden;">
+            <div class="chat-head"><span class="dot"></span><div><b>West Fargo Assistant</b><span>Demo support · always "online"</span></div></div>
+            <div class="chat-body" id="inlineChatBody" style="height:320px;"></div>
+            <div class="chat-input">
+              <input type="text" id="inlineChatInput" placeholder="Ask a question…" onkeydown="if(event.key==='Enter')sendChat('inline')">
+              <button onclick="sendChat('inline')">Send</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== OWNER CONSOLE ===================== -->
+  <section id="view-owner" class="view">
+    <div class="center-wrap" id="ownerPinWrap">
+      <div class="card-panel">
+        <div class="back-link" data-nav="landing">← Back home</div>
+        <h2>Owner Console</h2>
+        <p class="sub">Enter the owner PIN to manage demo balances and verifications. Default PIN: <b style="color:var(--accent-teal)">2468</b></p>
+        <div class="pin-pad">
+          <input maxlength="1" inputmode="numeric" class="pin-digit">
+          <input maxlength="1" inputmode="numeric" class="pin-digit">
+          <input maxlength="1" inputmode="numeric" class="pin-digit">
+          <input maxlength="1" inputmode="numeric" class="pin-digit">
+        </div>
+        <div class="error-msg" id="pinError" style="text-align:center;"></div>
+        <button class="btn btn-primary btn-block" onclick="handleOwnerPin()">Enter console</button>
+      </div>
+    </div>
+
+    <div id="ownerConsoleWrap" style="display:none;">
+      <header class="topnav">
+        <div class="brand">West Fargo <span>Owner Console</span></div>
+        <nav class="topnav-links">
+          <button class="btn btn-ghost btn-sm" data-nav="landing">Exit console</button>
+        </nav>
+      </header>
+      <div class="section">
+        <h2>All demo accounts</h2>
+        <p class="lead">Add or remove simulated funds, and manually approve pending verifications.</p>
+        <table class="owner-table">
+          <thead><tr><th>Name</th><th>Email</th><th>KYC</th><th>Checking</th><th>Savings</th><th>Actions</th></tr></thead>
+          <tbody id="ownerTableBody"></tbody>
+        </table>
+        <p id="ownerEmptyMsg" style="color:var(--text-dim);display:none;">No demo accounts yet — sign up on the main site first.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ===================== CONFIRM SEND MODAL ===================== -->
+<div class="modal-overlay" id="sendConfirmModal">
+  <div class="modal-box">
+    <h3>Review transfer</h3>
+    <div class="modal-summary">
+      <div class="row"><span>From</span><b id="modalFrom">—</b></div>
+      <div class="row"><span>To</span><b id="modalTo">—</b></div>
+      <div class="row"><span>Note</span><b id="modalNote">—</b></div>
+      <div class="row total"><span>Amount</span><b id="modalAmount">—</b></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="cancelSend()">Cancel</button>
+      <button class="btn btn-primary" onclick="confirmSend()">Confirm &amp; send</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== CHAT WIDGET ===================== -->
+<div class="chat-widget">
+  <button class="chat-fab" id="chatFab" onclick="toggleChat()">💬</button>
+  <div class="chat-panel hidden" id="chatPanel">
+    <div class="chat-head"><span class="dot"></span><div><b>West Fargo Assistant</b><span>Demo support · always "online"</span></div></div>
+    <div class="chat-body" id="floatChatBody"></div>
+    <div class="chat-input">
+      <input type="text" id="floatChatInput" placeholder="Ask a question…" onkeydown="if(event.key==='Enter')sendChat('float')">
+      <button onclick="sendChat('float')">Send</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
